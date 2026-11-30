@@ -261,13 +261,22 @@ export default async function BotSinglePage({ slug, category }: Readonly<BotProp
             {/* Prüfen, ob der Bot in der Liste für 3D-Viewer steht */}
             {botsWithViewer.includes(bot.name) ? (
               <div style={{ marginTop: '20px' }}>
-                {/* Dynamischer Pfad basierend auf dem Namen (z.B. /models/Tic-Tac-Toe.mpd) */}
+                {/* Dynamischer Pfad basierend auf dem Namen */}
                 <LegoViewer src={`/models/${bot.name}.mpd`} title={bot.name} />
               </div>
             ) : (
               <div>
                 {platzhalterAnleitung?.textcontent}
               </div>
+              
+            /*Sobald die .mpd Integration funktioniert, soll die Bauanleitung hier erscheinen
+            <BotFocusKachel
+              tip={bot.buildInstructionDescription}
+              platzhalterAnleitung={platzhalterAnleitung?.textcontent}
+              platzhalterBildUrl={platzhalterAnleitung?.bild?.url ? `https://www.legolab-karlsruhe.de${platzhalterAnleitung.bild.url}` : undefined}
+              botName={bot.name}
+            />
+            */
             )}
 
           </div>
