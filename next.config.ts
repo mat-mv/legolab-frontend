@@ -1,4 +1,3 @@
-// next.config.ts
 import { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
@@ -15,6 +14,20 @@ const nextConfig: NextConfig = {
     ],
     unoptimized: true,
   },
+
+  // Nur lokal: /uploads an das Produktiv-Strapi weiterleiten.
+  // Auf dev/www übernimmt das der Server (siehe Issue), dort ist das nicht nötig.
+  //vor commit entfernen
+  /*async rewrites() {
+    if (process.env.NODE_ENV !== "development") return [];
+    return [
+      {
+        source: "/uploads/:path*",
+        destination: "https://www.legolab-karlsruhe.de/uploads/:path*",
+      },
+    ];
+  },*/
+
 };
 
 export default nextConfig;

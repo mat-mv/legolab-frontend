@@ -16,7 +16,7 @@ import { Button as ButtonInterface } from "@/app/utils/interfaces/button.interfa
 import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
 import rehypeSanitize from "rehype-sanitize";
-import LegoViewer from "@/app/components/lego_viewer";
+import BrickViewer from "@/app/components/brick_viewer"
 
 interface BotProps {
   slug: string,
@@ -30,10 +30,6 @@ interface Banner {
   ctaButton: ButtonInterface,
 }
 
-// Eine Liste aller Bot-Namen, die einen 3D-Viewer statt des Platzhalters bekommen
-const botsWithViewer = ["Veronika"];
-
-
 export default async function BotSinglePage({ slug, category }: Readonly<BotProps>) {
 
   const query = qs.stringify({
@@ -43,6 +39,9 @@ export default async function BotSinglePage({ slug, category }: Readonly<BotProp
       },
       bom: {
         fields: ['url', 'width', 'height'],
+      },
+      buildInstructionMPD: {
+        fields: ['url', 'name'],
       },
       'ctaButtons': {
         fields: ['id', 'secondary', 'label', 'href']
@@ -257,28 +256,23 @@ export default async function BotSinglePage({ slug, category }: Readonly<BotProp
         {bot.buildInstructionDescription && bot.buildInstructionDescription.trim() !== "" && (
           <div>
             <h3>{BotPage.BuildInstructionHeader}</h3>
-            
-            {/* Prüfen, ob der Bot in der Liste für 3D-Viewer steht */}
-            {botsWithViewer.includes(bot.name) ? (
-              <div style={{ marginTop: '20px' }}>
-                {/* Dynamischer Pfad basierend auf dem Namen */}
-                <LegoViewer src={`/models/${bot.name}.mpd`} title={bot.name} />
-              </div>
+              
+                {bot.buildInstructionMPD?.url ? (
+              <BrickViewer src={bot.buildInstructionMPD.url} />
             ) : (
               <div>
                 {platzhalterAnleitung?.textcontent}
               </div>
-              
-            /*Sobald die .mpd Integration funktioniert, soll die Bauanleitung hier erscheinen
+            )}
+            
+            {/*Sobald die .mpd Integration funktioniert, soll die Bauanleitung hier erscheinen
             <BotFocusKachel
               tip={bot.buildInstructionDescription}
               platzhalterAnleitung={platzhalterAnleitung?.textcontent}
               platzhalterBildUrl={platzhalterAnleitung?.bild?.url ? `https://www.legolab-karlsruhe.de${platzhalterAnleitung.bild.url}` : undefined}
               botName={bot.name}
             />
-            */
-            )}
-
+            */}
           </div>
         )}
 

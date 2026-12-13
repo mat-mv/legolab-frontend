@@ -18,5 +18,5 @@ export interface Bot {
   buildInstructionDescription: string,
   ctaButtons: ButtonInterface[],
   teammitglieds: Teammember[];
-
+  buildInstructionMPD?: Media | null;
 }

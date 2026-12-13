@@ -1,0 +1,202 @@
+/* Styles für den Player rund um <brick-viewer> (Karte, Popup, Vollbild, Steuerleiste).
+   Farben kommen aus den globalen CSS-Variablen der Seite, die Werte nach dem Komma sind Fallbacks. */
+
+/* ---------- Rahmen und Zustände ---------- */
+
+/* reserviert den Platz auf der Seite, auch wenn das Panel als Popup aufgezogen ist */
+.wrapper {
+  position: relative;
+  width: 100%;
+  height: var(--viewer-height, 500px);
+}
+
+.backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  background: rgba(0, 0, 0, 0.3);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+}
+
+/* Zustand 1: Karte auf der Seite */
+.panel {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  border-radius: 16px;
+  background: var(--area, #f0f0f0);
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.08);
+  transition: box-shadow 0.2s;
+}
+
+.panel:hover {
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.18);
+}
+
+/* Zustand 2: Popup (gleiches Element, kein neuer Viewer, also kein erneutes Laden) */
+.panelPopup,
+.panelPopup:hover {
+  position: fixed;
+  z-index: 1001;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  width: min(1000px, 92vw);
+  height: min(700px, 85vh);
+  box-shadow: 0 8px 40px rgba(0, 0, 0, 0.25);
+}
+
+/* Zustand 3: Vollbild */
+.panelFullscreen {
+  top: 0;
+  left: 0;
+  transform: none;
+  width: 100%;
+  height: 100%;
+  border-radius: 0;
+}
+
+/* ---------- Kopfzeile des Popups ---------- */
+
+.header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 12px 16px;
+}
+
+.title {
+  margin: 0;
+}
+
+.headerButtons {
+  display: flex;
+  gap: 8px;
+}
+
+.iconButton {
+  border: none;
+  background: #fff;
+  color: var(--foreground, #222);
+  border-radius: 12px;
+  width: 44px;
+  height: 44px;
+  cursor: pointer;
+  display: grid;
+  place-items: center;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.15);
+}
+
+/* Vergrößern-Button oben rechts auf der Karte */
+.expandButton {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  z-index: 1;
+  opacity: 0.6;
+  transition: opacity 0.2s;
+}
+
+.panel:hover .expandButton {
+  opacity: 1;
+}
+
+/* ---------- 3D-Bereich ---------- */
+
+.viewerArea {
+  flex: 1;
+  min-height: 0;
+  position: relative;
+  outline: none;
+}
+
+/* Der Viewer füllt den Bereich. !important, weil brick_viewer.tsx die Höhe inline setzt. */
+.viewerArea :global(brick-viewer) {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100% !important;
+}
+
+.viewerArea p {
+  padding: 16px;
+}
+
+/* ---------- Steuerleiste ---------- */
+
+.bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px;
+  padding: 6px 10px;
+  background: #fff;
+}
+
+.ctrlBtn {
+  border: none;
+  background: transparent;
+  color: var(--foreground, #222);
+  width: 44px;
+  height: 44px;
+  border-radius: 12px;
+  cursor: pointer;
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+}
+
+.ctrlBtn:hover:not(:disabled) {
+  background: rgba(0, 0, 0, 0.06);
+}
+
+.ctrlBtn:disabled {
+  opacity: 0.35;
+  cursor: default;
+}
+
+/* Play/Pause */
+.ctrlBtnFilled {
+  width: 36px;
+  height: 36px;
+  background: var(--primary, #d62d20);
+  color: #fff;
+  border-radius: 50%;
+}
+
+.ctrlBtnFilled :global(.material-symbols-outlined) {
+  font-size: 20px;
+}
+
+.ctrlBtnFilled:hover:not(:disabled) {
+  background: var(--primary, #d62d20);
+  filter: brightness(0.92);
+}
+
+.counter {
+  min-width: 140px;
+  text-align: center;
+  font-size: 18px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.slider {
+  flex: 1;
+  min-width: 60px;
+  height: 32px;
+  accent-color: var(--primary, #d62d20);
+}
+
+/* Auf dem Smartphone bekommt der Slider eine eigene Zeile */
+@media (max-width: 600px) {
+  .slider {
+    order: 10;
+    flex-basis: 100%;
+  }
+}
