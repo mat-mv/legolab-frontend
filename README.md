@@ -91,9 +91,35 @@ Gut zu wissen:
 
 - **Normale Felder** liefert Strapi immer. **Bilder, Dateien, Relationen und Komponenten** nur mit `populate`.
 - **Zum Ausprobieren** im Browser: https://www.legolab-karlsruhe.de/api/bots?populate=* zeigt alle Felder eine Ebene tief.
-- **Media-URLs** kommen relativ (`/uploads/…`). Bilder baut ihr mit `getImageUrl()` zusammen. Dateien, die der Browser selbst lädt (z. B. .mpd für den 3D-Viewer), bleiben relativ.
+- **Media-URLs** kommen relativ (`/uploads/…`). Bilder baut ihr mit `getImageUrl()` zusammen. Dateien, die der Browser selbst lädt (z. B. .mpd für den 3D-Viewer), bleiben relativ (siehe nächster Abschnitt).
 - **Nichts hartkodieren:** Texte, Bilder und Datei-URLs kommen aus Strapi. Strapi hängt bei jedem Upload einen Hash an den Dateinamen.
 - Für jeden Content-Type gibt es ein Interface in `utils/interfaces/`. Neue Felder dort ergänzen.
+
+### Relative Upload-Links in der lokalen Entwicklung
+
+Auf www.legolab-karlsruhe.de und dev.legolab-karlsruhe.de leitet der Server alles unter `/uploads/…` an Strapi weiter. Ein relativer Link wie `/uploads/EV_3_Veronika_29733acbc0.mpd` funktioniert dort also direkt.
+
+Lokal (`npm run dev` auf http://localhost:3000) gibt es diese Weiterleitung nicht: Der Browser fragt `localhost:3000/uploads/…` an und bekommt einen 404. Deshalb steht in `next.config.ts` eine Rewrite-Regel, die nur im Entwicklungsmodus greift und `/uploads/…` an die Website weiterreicht:
+
+```ts
+async rewrites() {
+  // Nur lokal: /uploads an das Produktiv-Strapi weiterleiten.
+  // Auf dev/www übernimmt das nginx, dort liefert die Funktion keine Regel.
+  if (process.env.NODE_ENV !== "development") return [];
+  return [
+    {
+      source: "/uploads/:path*",
+      destination: "https://www.legolab-karlsruhe.de/uploads/:path*",
+    },
+  ];
+},
+```
+
+Wichtig:
+
+- **Die Regel bleibt im Code** und wird nicht vor dem Commit entfernt. Durch die Abfrage auf `NODE_ENV` ist sie im Produktions-Build (`npm run build`) wirkungslos.
+- **Rewrite statt Redirect:** Bei einem Rewrite holt der Next.js-Dev-Server die Datei und liefert sie unter `localhost` aus. Für den Browser bleibt der Abruf same-origin, es gibt also keine CORS- oder CSP-Probleme. Ein Redirect würde den Browser direkt auf `www.legolab-karlsruhe.de` schicken, und der `fetch()` des Viewers wäre dann ein Cross-Origin-Abruf.
+- Nach einer Änderung an `next.config.ts` den Dev-Server neu starten.
 
 ## Branches und Workflow
 
